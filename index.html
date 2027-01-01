@@ -1,0 +1,760 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090d12">
+  <title>APEX — Motorsport</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800;900&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root{color-scheme:dark;--bg:#090d12;--panel:rgba(11,16,22,.86);--line:rgba(255,255,255,.13);--muted:#a1aab5;--white:#f4f6f7;--lime:#d8ff3f;--red:#f25044}
+    *{box-sizing:border-box}html,body{height:100%;margin:0;overflow:hidden;background:var(--bg);color:var(--white);font-family:"DM Sans",sans-serif}
+    button{font:inherit;color:inherit;cursor:pointer}#scene{position:fixed;inset:0;z-index:0}
+    #scene canvas{display:block;width:100%;height:100%}.shade{position:fixed;inset:0;z-index:1;pointer-events:none;background:linear-gradient(90deg,rgba(5,9,13,.83) 0%,rgba(5,9,13,.42) 36%,rgba(5,9,13,.02) 73%),linear-gradient(0deg,rgba(5,9,13,.75),transparent 30%,rgba(5,9,13,.15))}
+    .grain{position:fixed;inset:0;z-index:2;pointer-events:none;opacity:.10;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.94' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.32'/%3E%3C/svg%3E")}
+    .app{position:relative;z-index:3;height:100%;display:flex;flex-direction:column;padding:26px 4.2vw 24px}
+    header{height:56px;display:flex;align-items:center;justify-content:space-between}
+    .brand{display:flex;align-items:center;gap:12px;font-family:"Barlow Condensed",sans-serif;font-weight:900;letter-spacing:.13em;font-size:23px}
+    .brand-mark{width:26px;height:26px;border:2px solid var(--lime);transform:skew(-16deg);display:grid;place-items:center}
+    .brand-mark i{display:block;width:11px;height:11px;background:var(--lime)}
+    .header-right{display:flex;align-items:center;gap:24px;color:#d4d8dd;font-size:12px;letter-spacing:.09em;text-transform:uppercase}
+    .online{display:flex;align-items:center;gap:8px}.online:before{content:"";width:6px;height:6px;border-radius:50%;background:var(--lime);box-shadow:0 0 12px var(--lime)}
+    .profile{height:38px;width:38px;border:1px solid var(--line);border-radius:50%;display:grid;place-items:center;font-family:"Barlow Condensed";font-size:17px}
+    main{flex:1;display:grid;grid-template-columns:minmax(420px,530px) 1fr;align-items:center;min-height:0}
+    .left{padding-top:2vh;max-width:530px}
+    .eyebrow{display:flex;align-items:center;gap:11px;color:var(--lime);font-size:11px;font-weight:700;letter-spacing:.22em;text-transform:uppercase}
+    .eyebrow:before{content:"";width:30px;height:1px;background:var(--lime)}
+    h1{font-family:"Barlow Condensed",sans-serif;font-size:clamp(72px,9vw,132px);line-height:.79;letter-spacing:-.035em;text-transform:uppercase;margin:22px 0 20px;font-weight:900;text-shadow:0 8px 40px #0008}
+    h1 span{display:block;color:var(--lime)}
+    .description{max-width:380px;color:#c0c6ce;font-size:14px;line-height:1.75;margin:0 0 27px}
+    .nav{display:flex;gap:6px;border-bottom:1px solid var(--line);width:max-content;margin-bottom:20px}
+    .nav button{background:none;border:0;padding:12px 19px 13px;color:#aab1b9;text-transform:uppercase;font-size:11px;letter-spacing:.14em;font-weight:700;position:relative}
+    .nav button.active{color:var(--white)}.nav button.active:after{content:"";height:2px;position:absolute;bottom:-1px;left:18px;right:18px;background:var(--lime)}
+    .feature-strip{display:flex;gap:25px;margin:0 0 29px}.feature{display:flex;flex-direction:column;gap:5px}
+    .feature strong{font-family:"Barlow Condensed";font-size:22px;letter-spacing:.04em}.feature span{color:#aab1b9;text-transform:uppercase;font-size:9px;letter-spacing:.16em}
+    .actions{display:flex;align-items:center;gap:18px}
+    .primary{display:flex;align-items:center;justify-content:center;gap:25px;min-width:205px;padding:17px 19px;background:var(--lime);color:#10140a;border:0;font-size:11px;font-weight:800;letter-spacing:.15em;text-transform:uppercase;transition:transform .2s,background .2s}
+    .primary:hover{transform:translateY(-2px);background:#e5ff78}.arrow{font-size:18px;line-height:10px}
+    .subtle{padding:10px 0;border:0;background:none;color:#d0d5da;font-size:10px;letter-spacing:.14em;text-transform:uppercase}
+    .subtle:hover{color:var(--lime)}
+    .right{justify-self:end;align-self:end;margin-bottom:8vh;text-align:right}
+    .race-card{width:230px;padding:17px 18px;background:var(--panel);border:1px solid var(--line);backdrop-filter:blur(14px);text-align:left}
+    .card-label{font-size:9px;letter-spacing:.18em;color:#aab1b9;text-transform:uppercase}
+    .track-name{font-family:"Barlow Condensed";font-size:29px;font-weight:700;margin:5px 0 13px;text-transform:uppercase}
+    .track-meta{display:flex;justify-content:space-between;border-top:1px solid var(--line);padding-top:12px;font-size:10px;color:#bec5cc}
+    .track-meta b{color:#fff;font-weight:600}.track-tag{position:absolute;right:4.2vw;top:50%;transform:translateY(-50%);writing-mode:vertical-rl;font-size:9px;letter-spacing:.24em;color:#ffffff91;text-transform:uppercase}
+    footer{display:flex;justify-content:space-between;align-items:flex-end;color:#adb4bc;font-size:10px;letter-spacing:.12em;text-transform:uppercase}
+    .footer-left{display:flex;gap:23px}.keycap{border:1px solid #ffffff55;padding:4px 7px;margin-right:6px;font-size:9px;color:#fff}
+    .career-pill{border-left:1px solid var(--line);padding-left:14px;margin-left:12px}
+    .overlay{position:fixed;inset:0;z-index:8;display:none;align-items:center;justify-content:center;padding:24px;background:rgba(4,8,12,.76);backdrop-filter:blur(10px)}
+    .overlay.open{display:flex}.modal{width:min(780px,100%);max-height:88vh;overflow:auto;background:rgba(12,17,23,.96);border:1px solid var(--line);box-shadow:0 30px 100px #0009}
+    .modal-head{display:flex;align-items:flex-start;justify-content:space-between;padding:27px 30px 18px;border-bottom:1px solid var(--line)}
+    .modal-title{font:700 38px/.95 "Barlow Condensed";text-transform:uppercase;letter-spacing:.02em;margin-top:8px}
+    .close{background:none;border:1px solid var(--line);width:34px;height:34px;font-size:20px;color:#c4cbd1}
+    .garage-grid{padding:22px 30px 30px;display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+    .car-card{border:1px solid var(--line);padding:17px;background:#ffffff06;min-height:154px;position:relative}
+    .car-card.selected{border-color:var(--lime);background:#d8ff3f0b}.car-card.locked{opacity:.52}
+    .car-swatch{height:4px;width:44px;background:var(--swatch);margin-bottom:20px;box-shadow:0 0 16px color-mix(in srgb,var(--swatch),transparent 45%)}
+    .car-card h3{margin:0 0 5px;font:700 23px "Barlow Condensed";text-transform:uppercase}
+    .car-card p{margin:0;color:var(--muted);font-size:10px;letter-spacing:.08em;text-transform:uppercase}
+    .car-card .status{position:absolute;right:14px;top:14px;color:var(--lime);font-size:9px;letter-spacing:.12em}
+    .modal-bottom{border-top:1px solid var(--line);padding:18px 30px;display:flex;justify-content:space-between;align-items:center}
+    .progress-info{font-size:11px;color:#bac1c8}.progress-info strong{color:var(--lime)}
+    .career-content{padding:24px 30px 30px}.career-top{display:flex;justify-content:space-between;align-items:end;margin-bottom:23px}
+    .level{font:800 54px/.85 "Barlow Condensed";color:var(--lime)}.level-caption{font-size:10px;letter-spacing:.15em;color:var(--muted);margin-top:8px}
+    .xp-copy{text-align:right;font-size:11px;color:#c4cbd1}.xp-track{height:5px;background:#ffffff17;margin:12px 0 25px}.xp-track i{display:block;height:100%;width:15%;background:var(--lime)}
+    .event{padding:16px;border:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;margin-top:10px}
+    .event strong{font:600 19px "Barlow Condensed";text-transform:uppercase}.event span{display:block;font-size:10px;color:var(--muted);margin-top:4px}.event .reward{color:var(--lime);font-size:10px;letter-spacing:.1em}
+    .event-select{width:100%;text-align:left;background:#ffffff06;color:var(--white);font:inherit;transition:border-color .2s,background .2s}
+    .event-select.available:hover,.event-select.selected{border-color:var(--lime);background:#d8ff3f0b}
+    .event-select:disabled{opacity:.42;cursor:not-allowed}
+    .race-hud{position:fixed;z-index:4;inset:25px 4.2vw;display:none;pointer-events:none}
+    .race-hud.show{display:flex;justify-content:space-between;align-items:flex-start}
+    .hud-panel{background:#080c11bb;border:1px solid #ffffff27;backdrop-filter:blur(12px);padding:13px 17px}
+    .hud-small{font-size:9px;letter-spacing:.18em;color:#b9c1c9;text-transform:uppercase}
+    .hud-big{font:700 29px/.95 "Barlow Condensed";margin-top:5px}
+    .race-center{text-align:center}.lap-num{font:700 36px/.95 "Barlow Condensed";margin-top:5px}
+    .speed-panel{text-align:right}.speed{font:800 55px/.85 "Barlow Condensed";color:var(--lime)}.unit{font-size:9px;color:#c1c8ce;letter-spacing:.18em}
+    #race-message{position:absolute;top:40%;left:50%;transform:translate(-50%,-50%);font:900 clamp(48px,8vw,100px)/.8 "Barlow Condensed";text-align:center;text-transform:uppercase;text-shadow:0 4px 35px #000b;color:var(--lime);white-space:nowrap}
+    #race-message small{display:block;color:white;font:600 12px "DM Sans";letter-spacing:.2em;margin-top:18px}
+    #race-exit{position:absolute;pointer-events:auto;top:78px;left:0;background:#080c11bb;border:1px solid #ffffff27;padding:10px 14px;font-size:9px;letter-spacing:.14em;text-transform:uppercase}
+    .toast{position:fixed;z-index:12;left:50%;bottom:35px;transform:translate(-50%,20px);opacity:0;transition:.3s;background:var(--lime);color:#111;padding:12px 18px;font-size:11px;font-weight:700;letter-spacing:.08em}
+    .toast.show{opacity:1;transform:translate(-50%,0)}
+    @media(max-width:850px){.app{padding:20px 24px 18px}main{grid-template-columns:1fr}.left{padding-top:1vh}.right,.track-tag{display:none}.shade{background:linear-gradient(90deg,rgba(5,9,13,.85),rgba(5,9,13,.28)),linear-gradient(0deg,rgba(5,9,13,.82),transparent 60%)}h1{font-size:clamp(70px,17vw,120px)}.description{max-width:340px}.header-right{gap:12px}.online{display:none}.footer-left{gap:9px}.garage-grid{grid-template-columns:repeat(2,1fr)}}
+    @media(max-width:500px){.app{padding:16px}.brand{font-size:19px}main{align-items:center}.left{padding-top:0}.description{font-size:12px;max-width:290px}h1{margin:20px 0 16px}.feature-strip{gap:16px;margin-bottom:20px}.feature strong{font-size:18px}.nav button{padding:11px 12px}.actions{gap:12px}.primary{min-width:175px;padding:15px 13px}.subtle{font-size:9px}.footer-left{font-size:8px;display:block}.career-pill{display:none}footer{font-size:8px}.garage-grid{padding:15px;gap:8px}.car-card{padding:13px;min-height:145px}.modal-head,.modal-bottom,.career-content{padding-left:18px;padding-right:18px}.hud-panel{padding:9px 10px}.speed{font-size:42px}.hud-big{font-size:23px}.race-hud{inset:14px}}
+  </style>
+  <script type="importmap">
+    {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.166.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.166.1/examples/jsm/"}}
+  </script>
+</head>
+<body>
+  <div id="scene" aria-hidden="true"></div><div class="shade"></div><div class="grain"></div>
+  <div class="app" id="home">
+    <header>
+      <div class="brand"><span class="brand-mark"><i></i></span> APEX <span style="font-weight:500;color:#aab1b9;font-size:12px;letter-spacing:.2em">MOTORSPORT</span></div>
+      <div class="header-right"><span class="online">ONLINE</span><span id="credits">CR 12,450</span><div class="profile">A</div></div>
+    </header>
+    <main>
+      <section class="left">
+        <div class="eyebrow" id="eyebrow">The season starts now</div>
+        <h1 id="headline">Own<span>the line.</span></h1>
+        <p class="description" id="description">Feel every corner. Outthink every rival. Your first win is waiting on the grid.</p>
+        <nav class="nav" aria-label="Main menu">
+          <button class="active" data-page="race">Race</button><button data-page="garage">Garage</button><button data-page="career">Career</button>
+        </nav>
+        <div class="feature-strip" id="features">
+          <div class="feature"><strong>03</strong><span>laps</span></div>
+          <div class="feature"><strong>07</strong><span>opponents</span></div>
+          <div class="feature"><strong>GT</strong><span>class</span></div>
+        </div>
+        <div class="actions">
+          <button class="primary" id="main-action">Start race <span class="arrow">↗</span></button>
+          <button class="subtle" id="secondary-action">Race briefing</button>
+        </div>
+      </section>
+      <aside class="right">
+        <div class="race-card"><div class="card-label" id="next-event-label">Next event · Round 01</div><div class="track-name" id="home-event-name">Coastal Run</div><div class="track-meta"><span id="home-event-location">PORTO, PT</span><b id="home-event-format">3 LAPS</b></div></div>
+      </aside>
+      <div class="track-tag">Apex racing series · 2027</div>
+    </main>
+    <footer><div class="footer-left"><span><span class="keycap">W</span><span class="keycap">A</span><span class="keycap">S</span><span class="keycap">D</span>Drive</span><span><span class="keycap">SPACE</span>Brake</span><span class="career-pill">Rookie · Level <b id="footer-level">01</b></span></div><span>Build your legend</span></footer>
+  </div>
+  <section class="race-hud" id="race-hud" aria-live="polite">
+    <div><div class="hud-panel"><div class="hud-small">Position</div><div class="hud-big" id="position">08<span style="font-size:13px;color:#adb5bd"> / 08</span></div></div><button id="race-exit">← Exit race</button></div>
+    <div class="hud-panel race-center"><div class="hud-small" id="race-track">Coastal Run</div><div class="lap-num" id="lap">01 <span style="font-size:14px;color:#aab1b9">/ 03</span></div></div>
+    <div class="hud-panel speed-panel"><div class="speed" id="speed">000</div><div class="unit">KM/H</div></div>
+    <div id="race-message">3<small>GET READY</small></div>
+  </section>
+  <div class="overlay" id="garage-modal">
+    <section class="modal">
+      <div class="modal-head"><div><div class="eyebrow">Your collection</div><div class="modal-title">The garage</div></div><button class="close" aria-label="Close">×</button></div>
+      <div class="garage-grid" id="garage-grid"></div>
+      <div class="modal-bottom"><div class="progress-info">Select your machine for the next event</div><button class="primary" id="garage-drive">Take it out <span class="arrow">↗</span></button></div>
+    </section>
+  </div>
+  <div class="overlay" id="career-modal">
+    <section class="modal">
+      <div class="modal-head"><div><div class="eyebrow">Your journey</div><div class="modal-title">Rookie season</div></div><button class="close" aria-label="Close">×</button></div>
+      <div class="career-content">
+        <div class="career-top"><div><div class="level" id="level">01</div><div class="level-caption">DRIVER LEVEL</div></div><div class="xp-copy"><b id="xp-count">150</b> / <span id="xp-next">1,000</span> XP</div></div>
+        <div class="xp-track"><i id="xp-bar"></i></div>
+        <div class="card-label" style="margin-bottom:10px">Season calendar · complete each round to unlock the next</div>
+        <div id="career-events"></div>
+      </div>
+      <div class="modal-bottom"><div class="progress-info">Podium finishes earn bonus XP and credits</div><button class="primary" id="career-drive">Race next <span class="arrow">↗</span></button></div>
+    </section>
+  </div>
+  <div class="overlay" id="briefing-modal">
+    <section class="modal">
+      <div class="modal-head"><div><div class="eyebrow" id="briefing-eyebrow">Round 01 · Porto, Portugal</div><div class="modal-title" id="briefing-title">Coastal run</div></div><button class="close" aria-label="Close">×</button></div>
+      <div class="career-content">
+        <p id="briefing-copy" style="max-width:570px;color:#c3cbd2;font-size:13px;line-height:1.8;margin:0 0 23px">A fast, flowing coastal circuit with a heavy-braking hairpin and a long run to the finish. Keep your momentum through the esses, then make your move under braking.</p>
+        <div class="feature-strip" style="margin-bottom:20px"><div class="feature"><strong>3.42 KM</strong><span>circuit length</span></div><div class="feature"><strong id="briefing-laps">03</strong><span>laps</span></div><div class="feature"><strong>07</strong><span>AI rivals</span></div></div>
+        <div class="event"><div><strong>Driving controls</strong><span>WASD / arrows to steer · Space to brake · Escape to leave</span></div><div class="reward">GT CLASS</div></div>
+        <div class="event"><div><strong>Rival behavior</strong><span>Adaptive pace · Defensive lines · Clean overtakes</span></div><div class="reward">AI GRID</div></div>
+      </div>
+      <div class="modal-bottom"><div class="progress-info">A clean finish earns season XP and credits</div><button class="primary" id="briefing-drive">Join the grid <span class="arrow">↗</span></button></div>
+    </section>
+  </div>
+  <div class="toast" id="toast"></div>
+  <script type="module">
+    import * as THREE from "three";
+    import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+    import { advanceRace, awardForPlace, chooseAiStrategy, completeEvent, isEventUnlocked } from "./race-logic.mjs";
+
+    const $ = (selector) => document.querySelector(selector);
+    const sceneHost = $("#scene");
+    const scene = new THREE.Scene();
+    const daySky = new THREE.Color(0x9cb4c3), nightSky = new THREE.Color(0x08121e);
+    scene.background = daySky.clone();
+    scene.fog = new THREE.Fog(daySky, 110, 340);
+    const camera = new THREE.PerspectiveCamera(42, innerWidth / innerHeight, .1, 600);
+    const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
+    renderer.setPixelRatio(Math.min(devicePixelRatio, 1.8));
+    renderer.setSize(innerWidth, innerHeight);
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.12;
+    sceneHost.appendChild(renderer.domElement);
+
+    const ambient = new THREE.HemisphereLight(0xdce9f0, 0x4b5148, 2.0);
+    scene.add(ambient);
+    const sun = new THREE.DirectionalLight(0xffedcf, 3.2);
+    sun.position.set(-80, 110, 30);
+    sun.castShadow = true;
+    sun.shadow.mapSize.set(2048, 2048);
+    sun.shadow.camera.left = -100; sun.shadow.camera.right = 100;
+    sun.shadow.camera.top = 100; sun.shadow.camera.bottom = -100;
+    sun.shadow.bias = -.00025;
+    scene.add(sun);
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    scene.environment = pmrem.fromScene(new RoomEnvironment(), .04).texture;
+    pmrem.dispose();
+
+    const mat = (color, roughness = .8, metalness = 0) => new THREE.MeshStandardMaterial({ color, roughness, metalness });
+    const grassMat = mat(0x59744e);
+    const asphaltCanvas = document.createElement("canvas");
+    asphaltCanvas.width = asphaltCanvas.height = 256;
+    const asphaltContext = asphaltCanvas.getContext("2d");
+    const asphaltPixels = asphaltContext.createImageData(256, 256);
+    for (let i = 0; i < asphaltPixels.data.length; i += 4) {
+      const grain = 43 + Math.random() * 22;
+      asphaltPixels.data[i] = grain;
+      asphaltPixels.data[i + 1] = grain + 1;
+      asphaltPixels.data[i + 2] = grain + 2;
+      asphaltPixels.data[i + 3] = 255;
+    }
+    asphaltContext.putImageData(asphaltPixels, 0, 0);
+    const asphaltTexture = new THREE.CanvasTexture(asphaltCanvas);
+    asphaltTexture.colorSpace = THREE.SRGBColorSpace;
+    asphaltTexture.wrapS = asphaltTexture.wrapT = THREE.RepeatWrapping;
+    asphaltTexture.repeat.set(1, .14);
+    const roadMat = new THREE.MeshStandardMaterial({ color: 0xffffff, map: asphaltTexture, roughness: .93 });
+    const lineMat = mat(0xe4e1d7, .75);
+    const curbRed = mat(0xc7453b);
+    const curbWhite = mat(0xe6e1d4);
+    const ground = new THREE.Mesh(new THREE.PlaneGeometry(900, 900), grassMat);
+    ground.rotation.x = -Math.PI / 2; ground.position.y = -.16; ground.receiveShadow = true; scene.add(ground);
+    const ridgeMat = mat(0x718178, .98);
+    for (let i = 0; i < 13; i++) {
+      const angle = i * Math.PI * 2 / 13;
+      const ridge = new THREE.Mesh(new THREE.SphereGeometry(1, 14, 9), ridgeMat);
+      ridge.scale.set(48 + (i % 3) * 13, 19 + (i % 4) * 7, 36 + (i % 2) * 12);
+      ridge.position.set(Math.cos(angle) * 192, 4, Math.sin(angle) * 185);
+      ridge.receiveShadow = true;
+      scene.add(ridge);
+    }
+
+    const trackPoints = [
+      new THREE.Vector3(-57, 0, 4), new THREE.Vector3(-43, 0, -30),
+      new THREE.Vector3(-10, 0, -48), new THREE.Vector3(30, 0, -42),
+      new THREE.Vector3(53, 0, -17), new THREE.Vector3(49, 0, 18),
+      new THREE.Vector3(23, 0, 43), new THREE.Vector3(-17, 0, 44),
+      new THREE.Vector3(-49, 0, 27)
+    ];
+    const curve = new THREE.CatmullRomCurve3(trackPoints, true, "catmullrom", .3);
+    const trackWidth = 13;
+    const samples = 500;
+    const positions = [], uvs = [], indices = [];
+    for (let i = 0; i <= samples; i++) {
+      const t = i / samples, p = curve.getPointAt(t), tangent = curve.getTangentAt(t);
+      const normal = new THREE.Vector3(-tangent.z, 0, tangent.x).normalize();
+      const left = p.clone().addScaledVector(normal, trackWidth / 2);
+      const right = p.clone().addScaledVector(normal, -trackWidth / 2);
+      positions.push(left.x, .02, left.z, right.x, .02, right.z);
+      uvs.push(0, t * 80, 1, t * 80);
+      if (i < samples) { const a = i * 2; indices.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
+    }
+    const roadGeo = new THREE.BufferGeometry();
+    roadGeo.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
+    roadGeo.setAttribute("uv", new THREE.Float32BufferAttribute(uvs, 2));
+    roadGeo.setIndex(indices); roadGeo.computeVertexNormals();
+    const road = new THREE.Mesh(roadGeo, roadMat); road.receiveShadow = true; road.name = "road"; scene.add(road);
+
+    function ribbon(offset, width, material, y = .04, dashed = false) {
+      const count = dashed ? 180 : samples;
+      const verts = [], inds = [];
+      for (let i = 0; i <= count; i++) {
+        const t = i / count;
+        if (dashed && (Math.floor(t * 80) % 2)) continue;
+        const p = curve.getPointAt(t), tan = curve.getTangentAt(t);
+        const n = new THREE.Vector3(-tan.z, 0, tan.x).normalize();
+        const c = p.clone().addScaledVector(n, offset);
+        const l = c.clone().addScaledVector(n, width / 2), r = c.clone().addScaledVector(n, -width / 2);
+        const idx = verts.length / 3;
+        verts.push(l.x, y, l.z, r.x, y, r.z);
+        if (i < count && (!dashed || !(Math.floor(((i + 1) / count) * 80) % 2))) inds.push(idx, idx + 1, idx + 2, idx + 1, idx + 3, idx + 2);
+      }
+      const geo = new THREE.BufferGeometry(); geo.setAttribute("position", new THREE.Float32BufferAttribute(verts, 3)); geo.setIndex(inds); geo.computeVertexNormals();
+      const mesh = new THREE.Mesh(geo, material); mesh.receiveShadow = true; scene.add(mesh);
+    }
+    ribbon(trackWidth / 2 - .45, .8, curbRed, .045);
+    ribbon(-trackWidth / 2 + .45, .8, curbRed, .045);
+    ribbon(trackWidth / 2 + .75, 1.2, mat(0x777a72, .9), .014);
+    ribbon(-trackWidth / 2 - .75, 1.2, mat(0x777a72, .9), .014);
+    ribbon(trackWidth / 2 - .45, .36, curbWhite, .05, true);
+    ribbon(-trackWidth / 2 + .45, .36, curbWhite, .05, true);
+    ribbon(0, .13, mat(0xb8b5a9), .034, true);
+
+    function offsetPath(offset, height = .02, count = 180) {
+      const points = [];
+      for (let i = 0; i < count; i++) {
+        const p = curve.getPointAt(i / count), tangent = curve.getTangentAt(i / count);
+        const normal = new THREE.Vector3(-tangent.z, 0, tangent.x).normalize();
+        p.addScaledVector(normal, offset); p.y = height; points.push(p);
+      }
+      return new THREE.CatmullRomCurve3(points, true, "catmullrom", .3);
+    }
+    const railMat = mat(0x8c9699, .34, .82);
+    for (const height of [.62, 1.08]) {
+      const rail = new THREE.Mesh(new THREE.TubeGeometry(offsetPath(8.35, height), 720, .075, 7, true), railMat);
+      rail.castShadow = true; scene.add(rail);
+    }
+    const postGeo = new THREE.CylinderGeometry(.065, .085, 1.12, 8);
+    for (let i = 0; i < 180; i++) {
+      const t = i / 180, p = curve.getPointAt(t), tangent = curve.getTangentAt(t);
+      const n = new THREE.Vector3(-tangent.z, 0, tangent.x).normalize();
+      p.addScaledVector(n, 8.35);
+      const post = new THREE.Mesh(postGeo, railMat); post.position.set(p.x, .58, p.z); post.castShadow = true; scene.add(post);
+    }
+
+    const startPoint = curve.getPointAt(.02), startTan = curve.getTangentAt(.02);
+    const startAngle = Math.atan2(startTan.x, startTan.z);
+    const startLine = new THREE.Mesh(new THREE.BoxGeometry(trackWidth, .045, .55), lineMat);
+    startLine.position.set(startPoint.x, .06, startPoint.z); startLine.rotation.y = startAngle; scene.add(startLine);
+    const checker = new THREE.Group();
+    const tile = new THREE.BoxGeometry(1.05, .025, .55);
+    for (let x = 0; x < 12; x++) for (let z = 0; z < 2; z++) {
+      const m = new THREE.Mesh(tile, (x + z) % 2 ? mat(0x232629) : lineMat);
+      m.position.set((x - 5.5) * 1.08, .085, (z - .5) * .28); checker.add(m);
+    }
+    checker.position.copy(startPoint); checker.position.y = .07; checker.rotation.y = startAngle; scene.add(checker);
+
+    // Trackside greenery, fencing, and grandstands give the circuit a believable sense of scale.
+    const trunkMat = mat(0x564738), leafMats = [mat(0x3f6344), mat(0x547b4b), mat(0x668257)];
+    const treeGeo = new THREE.ConeGeometry(1, 4.2, 7);
+    for (let i = 0; i < 145; i++) {
+      const t = (i / 145 + .009) % 1, p = curve.getPointAt(t), tan = curve.getTangentAt(t);
+      const n = new THREE.Vector3(-tan.z, 0, tan.x).normalize();
+      const side = i % 2 ? 1 : -1;
+      const distance = 15 + (i % 5) * 2.8 + (Math.sin(i * 19) + 1) * 3;
+      const spot = p.addScaledVector(n, side * distance);
+      const scale = 1.2 + ((i * 13) % 10) / 10;
+      const trunk = new THREE.Mesh(new THREE.CylinderGeometry(.13, .22, 1.5, 6), trunkMat);
+      trunk.position.set(spot.x, .7, spot.z); trunk.castShadow = true; scene.add(trunk);
+      const crown = new THREE.Mesh(treeGeo, leafMats[i % leafMats.length]);
+      crown.position.set(spot.x, 2.9 * scale, spot.z); crown.scale.set(scale, scale, scale); crown.castShadow = true; scene.add(crown);
+    }
+    const grandstand = new THREE.Group();
+    for (let row = 0; row < 5; row++) {
+      const bench = new THREE.Mesh(new THREE.BoxGeometry(19, .48, 1.25), mat(row % 2 ? 0x434a4d : 0x565d60));
+      bench.position.set(0, .6 + row * .72, row * -.76); grandstand.add(bench);
+    }
+    const standRoof = new THREE.Mesh(new THREE.BoxGeometry(21, .5, 6), mat(0x252b30, .65, .25));
+    standRoof.position.set(0, 4.5, -2.3); grandstand.add(standRoof);
+    grandstand.position.set(-23, 0, -67); grandstand.rotation.y = -.13; grandstand.traverse(o => { if (o.isMesh) o.castShadow = true; }); scene.add(grandstand);
+    const billboard = new THREE.Mesh(new THREE.BoxGeometry(18, 3.4, .36), mat(0x111a20, .5));
+    billboard.position.set(20, 2, -64); billboard.rotation.y = .11; billboard.castShadow = true; scene.add(billboard);
+    const banner = new THREE.Mesh(new THREE.BoxGeometry(15, .12, .08), mat(0xd8ff3f, .5, .15)); banner.position.set(20, 2, -63.78); banner.rotation.y = .11; scene.add(banner);
+    const nightFixtures = new THREE.Group();
+    for (let i = 0; i < 12; i++) {
+      const p = curve.getPointAt(i / 12), tangent = curve.getTangentAt(i / 12);
+      const n = new THREE.Vector3(-tangent.z, 0, tangent.x).normalize();
+      const side = i % 2 ? 1 : -1;
+      const base = p.clone().addScaledVector(n, side * 11);
+      const pole = new THREE.Mesh(new THREE.CylinderGeometry(.09, .14, 8.8, 8), mat(0x303a40, .46, .7));
+      pole.position.set(base.x, 4.4, base.z); nightFixtures.add(pole);
+      const arm = new THREE.Mesh(new THREE.BoxGeometry(.12, .12, 2.2), railMat);
+      arm.position.set(base.x - n.x * side, 8.65, base.z - n.z * side); arm.rotation.y = Math.atan2(n.x, n.z); nightFixtures.add(arm);
+      const lamp = new THREE.Mesh(new THREE.BoxGeometry(.52, .12, .8), new THREE.MeshStandardMaterial({ color: 0xffe4ad, emissive: 0xffc15e, emissiveIntensity: 3 }));
+      lamp.position.set(base.x - n.x * side * 1.8, 8.55, base.z - n.z * side * 1.8); nightFixtures.add(lamp);
+      const light = new THREE.PointLight(0xffd69a, 72, 39, 2);
+      light.position.copy(lamp.position); nightFixtures.add(light);
+    }
+    nightFixtures.visible = false; scene.add(nightFixtures);
+
+    const carColors = [0xe33e35, 0x1d7bba, 0xf0f0e9, 0xe7a629, 0x704bb1, 0x26a27d, 0xd35491, 0x31383e];
+    const carNames = ["Vortex GT-R", "Strada Corsa", "Aquila RS", "Kestrel GT", "Rossa 720", "Mistral S", "Nero Competizione", "Vector GT"];
+    const carPrices = [0, 0, 0, 0, 0, 0, 2800, 3500];
+    const carSpecs = [
+      { speed: 245, grip: 81, drive: "RWD" }, { speed: 238, grip: 85, drive: "AWD" },
+      { speed: 252, grip: 88, drive: "AWD" }, { speed: 230, grip: 76, drive: "RWD" },
+      { speed: 260, grip: 83, drive: "RWD" }, { speed: 240, grip: 90, drive: "AWD" },
+      { speed: 255, grip: 85, drive: "RWD" }, { speed: 248, grip: 92, drive: "AWD" }
+    ];
+    const events = [
+      { name: "Coastal Run", location: "Porto, Portugal", format: "Sprint", laps: 3, direction: 1, night: false },
+      { name: "Coastal Reverse", location: "Porto, Portugal", format: "Reverse layout", laps: 4, direction: -1, night: false },
+      { name: "Coastal at Dusk", location: "Porto, Portugal", format: "Night endurance", laps: 5, direction: 1, night: true }
+    ];
+    function extrudedProfile(points, width, material, bevelSize) {
+      const shape = new THREE.Shape();
+      points.forEach(([x, y], i) => i ? shape.lineTo(x, y) : shape.moveTo(x, y));
+      shape.closePath();
+      const geometry = new THREE.ExtrudeGeometry(shape, {
+        depth: width, bevelEnabled: true, bevelSegments: 3, steps: 1,
+        bevelSize, bevelThickness: bevelSize, curveSegments: 6
+      });
+      geometry.translate(0, 0, -width / 2);
+      geometry.rotateY(-Math.PI / 2);
+      const mesh = new THREE.Mesh(geometry, material);
+      mesh.castShadow = true;
+      return mesh;
+    }
+    function createCar(color, detailed = true) {
+      const root = new THREE.Group();
+      const paint = new THREE.MeshPhysicalMaterial({ color, roughness: .25, metalness: .62, clearcoat: 1, clearcoatRoughness: .14 });
+      const dark = mat(0x101519, .42, .22), glass = new THREE.MeshPhysicalMaterial({ color: 0x192a34, roughness: .12, metalness: .38, transparent: true, opacity: .94 });
+      root.add(extrudedProfile([
+        [-2.18,.5], [2.16,.5], [2.05,.75], [1.5,.87], [.48,.91],
+        [-.68,.92], [-1.75,.87], [-2.08,.73]
+      ], 1.88, paint, .07));
+      const hood = new THREE.Mesh(new THREE.BoxGeometry(1.72, .24, 1.42), paint); hood.position.set(0, .91, 1.1); hood.castShadow = true; root.add(hood);
+      const nose = new THREE.Mesh(new THREE.BoxGeometry(1.48, .18, .45), dark); nose.position.set(0, .61, 2.15); root.add(nose);
+      root.add(extrudedProfile([
+        [-1.22,.89], [-.98,1.18], [-.45,1.48], [.31,1.48], [.91,.91]
+      ], 1.42, glass, .045));
+      const roof = new THREE.Mesh(new THREE.BoxGeometry(1.16, .08, .98), paint); roof.position.set(0, 1.49, -.36); root.add(roof);
+      const wingPost1 = new THREE.Mesh(new THREE.BoxGeometry(.09, .43, .1), dark); wingPost1.position.set(-.65, 1.22, -1.78); root.add(wingPost1);
+      const wingPost2 = wingPost1.clone(); wingPost2.position.x = .65; root.add(wingPost2);
+      const wing = new THREE.Mesh(new THREE.BoxGeometry(2.12, .13, .42), paint); wing.position.set(0, 1.47, -1.81); root.add(wing);
+      const skirt = new THREE.Mesh(new THREE.BoxGeometry(1.95, .18, 2.7), dark); skirt.position.set(0, .46, 0); root.add(skirt);
+      const headlightMat = new THREE.MeshStandardMaterial({ color: 0xeaf5ff, emissive: 0xa8dfff, emissiveIntensity: 1.7 });
+      for (const x of [-.61, .61]) {
+        const lamp = new THREE.Mesh(new THREE.BoxGeometry(.42, .1, .06), headlightMat); lamp.position.set(x, .82, 2.11); root.add(lamp);
+        const tail = new THREE.Mesh(new THREE.BoxGeometry(.48, .12, .08), mat(0xb62b22)); tail.position.set(x, .77, -2.1); root.add(tail);
+      }
+      const wheels = [];
+      for (const x of [-.98, .98]) for (const z of [-1.34, 1.3]) {
+        const wheelGroup = new THREE.Group(); wheelGroup.position.set(x, .49, z);
+        const tire = new THREE.Mesh(new THREE.CylinderGeometry(.43, .43, .29, 32, 1), dark); tire.rotation.z = Math.PI / 2; tire.castShadow = true; wheelGroup.add(tire);
+        const metal = mat(0xa6afb2, .24, .86);
+        const rim = new THREE.Mesh(new THREE.CylinderGeometry(.245, .245, .3, 24), metal); rim.rotation.z = Math.PI / 2; wheelGroup.add(rim);
+        const outerFace = Math.sign(x) * .16;
+        const brake = new THREE.Mesh(new THREE.CylinderGeometry(.2, .2, .035, 20), mat(0x596165, .62, .55));
+        brake.rotation.z = Math.PI / 2; brake.position.x = outerFace; wheelGroup.add(brake);
+        for (let spoke = 0; spoke < 5; spoke++) {
+          const angle = spoke * Math.PI * 2 / 5;
+          const spokeMesh = new THREE.Mesh(new THREE.BoxGeometry(.045, .245, .06), metal);
+          spokeMesh.position.set(outerFace, Math.sin(angle) * .105, Math.cos(angle) * .105);
+          spokeMesh.rotation.x = angle; wheelGroup.add(spokeMesh);
+        }
+        const caliper = new THREE.Mesh(new THREE.BoxGeometry(.08, .24, .13), mat(0xd74c36, .44, .1));
+        caliper.position.set(outerFace * .7, .08, .12); wheelGroup.add(caliper);
+        root.add(wheelGroup); wheels.push(wheelGroup);
+      }
+      if (detailed) {
+        const stripe = new THREE.Mesh(new THREE.BoxGeometry(.13, .012, 2.4), mat(0xf5f2e9, .35, .3)); stripe.position.set(0, 1.045, .4); root.add(stripe);
+        for (const x of [-1.05, 1.05]) { const mirror = new THREE.Mesh(new THREE.BoxGeometry(.25, .12, .22), paint); mirror.position.set(x, 1.03, .48); root.add(mirror); }
+        const splitter = new THREE.Mesh(new THREE.BoxGeometry(1.82, .1, .48), dark); splitter.position.set(0, .49, 2.12); root.add(splitter);
+        const diffuser = new THREE.Mesh(new THREE.BoxGeometry(1.62, .11, .38), dark); diffuser.position.set(0, .46, -2.02); root.add(diffuser);
+        for (const x of [-.48, -.16, .16, .48]) {
+          const fin = new THREE.Mesh(new THREE.BoxGeometry(.055, .14, .36), mat(0x242b2e, .46, .28));
+          fin.position.set(x, .42, -1.99); root.add(fin);
+        }
+      }
+      root.userData.wheels = wheels;
+      return root;
+    }
+    const playerCar = createCar(carColors[0]);
+    scene.add(playerCar);
+    const aiCars = [];
+    for (let i = 0; i < 7; i++) {
+      const car = createCar(carColors[i + 1], false);
+      scene.add(car); aiCars.push(car);
+    }
+    function pointOnTrack(progress, lateral = 0, height = .02) {
+      const t = ((progress % 1) + 1) % 1;
+      const p = curve.getPointAt(t), tan = curve.getTangentAt(t);
+      const normal = new THREE.Vector3(-tan.z, 0, tan.x).normalize();
+      p.addScaledVector(normal, lateral); p.y = height;
+      return { p, tan, angle: Math.atan2(tan.x, tan.z) };
+    }
+    function putCar(car, progress, lateral = 0) {
+      const { p, angle } = pointOnTrack(progress, lateral, .02);
+      car.position.copy(p); car.rotation.y = angle;
+    }
+    putCar(playerCar, .022);
+    aiCars.forEach((car, i) => putCar(car, .022 - .012 * (i + 1), i % 2 ? 2.1 : -2.1));
+
+    const saved = JSON.parse(localStorage.getItem("apex-save") || "{}");
+    const game = {
+      page: "race", racing: false, paused: false, selectedCar: Number.isInteger(saved.selectedCar) ? saved.selectedCar : 0,
+      unlocked: saved.unlocked || [0],       completedEvents: Array.isArray(saved.completedEvents) ? saved.completedEvents : [],
+      selectedEvent: Number.isInteger(saved.selectedEvent) ? saved.selectedEvent : 0,
+      xp: saved.xp ?? 150, credits: saved.credits ?? 1250,
+      playerProgress: .022, raceDistance: 0, lateral: 0, speed: 0, steering: 0, lap: 1, elapsed: 0, countdown: 3, finished: false, activeEvent: 0
+    };
+    game.selectedEvent = THREE.MathUtils.clamp(game.selectedEvent, 0, events.length - 1);
+    game.completedEvents = game.completedEvents.filter(index => Number.isInteger(index) && index >= 0 && index < events.length);
+    if (game.selectedEvent > 0 && !game.completedEvents.includes(game.selectedEvent - 1)) game.selectedEvent = 0;
+    const keys = new Set();
+    const save = () => localStorage.setItem("apex-save", JSON.stringify({
+      selectedCar: game.selectedCar, unlocked: game.unlocked, completedEvents: game.completedEvents,
+      selectedEvent: game.selectedEvent, xp: game.xp, credits: game.credits
+    }));
+    function formatNum(num) { return Math.floor(num).toLocaleString("en-US"); }
+    function refreshProgress() {
+      $("#credits").textContent = `CR ${formatNum(game.credits)}`;
+      $("#footer-level").textContent = String(1 + Math.floor(game.xp / 1000)).padStart(2, "0");
+      $("#level").textContent = String(1 + Math.floor(game.xp / 1000)).padStart(2, "0");
+      $("#xp-count").textContent = formatNum(game.xp % 1000);
+      $("#xp-next").textContent = "1,000";
+      $("#xp-bar").style.width = `${game.xp % 1000 / 10}%`;
+    }
+    refreshProgress();
+
+    const pages = {
+      race: { eyebrow: "The season starts now", title: "Own<span>the line.</span>", copy: "Feel every corner. Outthink every rival. Your first win is waiting on the grid.", action: "Start race", secondary: "Race briefing", features: [["03","laps"],["07","opponents"],["GT","class"]] },
+      garage: { eyebrow: "Built for the apex", title: "Choose<span>your weapon.</span>", copy: "Every machine has a different character. Find the one that feels like yours.", action: "Open garage", secondary: "View collection", features: [["08","machines"],[String(game.unlocked.length).padStart(2,"0"),"unlocked"],["GT","class"]] },
+      career: { eyebrow: "Your name. Your legacy.", title: "Earn<span>your place.</span>", copy: "Start as a rookie. Race smart, climb the standings, and make the championship yours.", action: "View career", secondary: "Season calendar", features: [["01","season"],["03","events"],["∞","potential"]] }
+    };
+    function setPage(page) {
+      game.page = page;
+      document.querySelectorAll(".nav button").forEach(button => button.classList.toggle("active", button.dataset.page === page));
+      const data = pages[page];
+      if (page === "garage") data.features[1][0] = String(game.unlocked.length).padStart(2, "0");
+      if (page === "race") data.features[0][0] = String(events[game.selectedEvent].laps).padStart(2, "0");
+      $("#eyebrow").textContent = data.eyebrow; $("#headline").innerHTML = data.title; $("#description").textContent = data.copy;
+      $("#main-action").firstChild.textContent = data.action + " ";
+      $("#secondary-action").textContent = data.secondary;
+      $("#features").innerHTML = data.features.map(([value, label]) => `<div class="feature"><strong>${value}</strong><span>${label}</span></div>`).join("");
+    }
+    function showToast(message) {
+      const toast = $("#toast"); toast.textContent = message; toast.classList.add("show");
+      clearTimeout(showToast.timeout); showToast.timeout = setTimeout(() => toast.classList.remove("show"), 2300);
+    }
+    const garageModal = $("#garage-modal"), careerModal = $("#career-modal");
+    function openOverlay(element) { element.classList.add("open"); }
+    function closeOverlay(element) { element.classList.remove("open"); }
+    function updateEventPreview() {
+      const event = events[game.selectedEvent];
+      pages.race.features[0][0] = String(event.laps).padStart(2, "0");
+      if (game.page === "race") {
+        $("#features").innerHTML = pages.race.features.map(([value, label]) => `<div class="feature"><strong>${value}</strong><span>${label}</span></div>`).join("");
+      }
+      $("#next-event-label").textContent = `${game.completedEvents.includes(game.selectedEvent) ? "Completed" : "Next event"} · Round ${String(game.selectedEvent + 1).padStart(2, "0")}`;
+      $("#home-event-name").textContent = event.name;
+      $("#home-event-location").textContent = event.location.toUpperCase();
+      $("#home-event-format").textContent = `${event.laps} LAPS · ${event.format.toUpperCase()}`;
+      $("#briefing-eyebrow").textContent = `Round ${String(game.selectedEvent + 1).padStart(2, "0")} · ${event.location}`;
+      $("#briefing-title").textContent = event.name;
+      $("#briefing-laps").textContent = String(event.laps).padStart(2, "0");
+      $("#briefing-copy").textContent = event.direction < 0
+        ? "The familiar coastal ribbon runs in reverse. Braking points arrive sooner and the fast final sweep becomes a blind first-corner entry. Learn the new rhythm before you attack."
+        : event.night
+          ? "Run the Porto coast after dark. Floodlit braking markers and long shadows make the fast esses a test of commitment; keep the car settled and save your move for the final hairpin."
+          : "A fast, flowing coastal circuit with a heavy-braking hairpin and a long run to the finish. Keep your momentum through the esses, then make your move under braking.";
+    }
+    function buildCareer() {
+      $("#career-events").innerHTML = events.map((event, index) => {
+        const unlocked = isEventUnlocked(index, game.completedEvents);
+        const complete = game.completedEvents.includes(index);
+        const selected = game.selectedEvent === index;
+        const state = complete ? "COMPLETE" : selected ? "SELECTED" : unlocked ? "AVAILABLE" : "LOCKED";
+        return `<button class="event event-select ${selected ? "selected" : ""} ${unlocked ? "available" : ""}" data-event="${index}" ${unlocked ? "" : "disabled"}><div><strong>${String(index + 1).padStart(2, "0")} · ${event.name}</strong><span>${event.location} · ${event.format} · ${event.laps} laps</span></div><div class="reward">${state}</div></button>`;
+      }).join("");
+      $("#career-events").querySelectorAll(".event-select:not(:disabled)").forEach(button => button.addEventListener("click", () => {
+        game.selectedEvent = Number(button.dataset.event);
+        save();
+        updateEventPreview();
+        buildCareer();
+      }));
+      $("#career-drive").innerHTML = `Race round ${String(game.selectedEvent + 1).padStart(2, "0")} <span class="arrow">↗</span>`;
+    }
+    updateEventPreview();
+    function buildGarage() {
+      $("#garage-grid").innerHTML = carNames.map((name, i) => {
+        const unlocked = game.unlocked.includes(i), selected = game.selectedCar === i;
+        const availableToBuy = !unlocked && carPrices[i] > 0;
+        const status = unlocked ? (selected ? "SELECTED" : "OWNED") : availableToBuy ? `${formatNum(carPrices[i])} CR` : `ROUND ${i < 2 ? "01" : i < 4 ? "02" : "03"}`;
+        return `<button class="car-card ${selected ? "selected" : ""} ${unlocked ? "" : "locked"}" data-car="${i}" style="--swatch:#${carColors[i].toString(16).padStart(6,"0")}"><span class="status">${status}</span><div class="car-swatch"></div><h3>${name}</h3><p>GT · ${carSpecs[i].drive} · ${carSpecs[i].speed} KM/H · GRIP ${carSpecs[i].grip}</p></button>`;
+      }).join("");
+      $("#garage-grid").querySelectorAll(".car-card").forEach(card => card.addEventListener("click", () => {
+        const index = Number(card.dataset.car);
+        if (!game.unlocked.includes(index)) {
+          if (carPrices[index] > 0) {
+            if (game.credits < carPrices[index]) { showToast(`Earn ${formatNum(carPrices[index] - game.credits)} more credits to buy this car`); return; }
+            game.credits -= carPrices[index];
+            game.unlocked.push(index);
+            save(); refreshProgress(); buildGarage();
+            showToast(`${carNames[index]} added to your collection`);
+            return;
+          }
+          showToast(`Complete round ${index < 2 ? "01" : index < 4 ? "02" : "03"} to unlock this car`);
+          return;
+        }
+        game.selectedCar = index; save(); changePlayerCar(); buildGarage();
+      }));
+    }
+    document.querySelectorAll(".nav button").forEach(button => button.addEventListener("click", () => setPage(button.dataset.page)));
+    $("#main-action").addEventListener("click", () => {
+      if (game.page === "race") startRace();
+      else if (game.page === "garage") { buildGarage(); openOverlay(garageModal); }
+      else { buildCareer(); openOverlay(careerModal); }
+    });
+    $("#secondary-action").addEventListener("click", () => {
+      if (game.page === "garage") { buildGarage(); openOverlay(garageModal); }
+      else if (game.page === "career") { buildCareer(); openOverlay(careerModal); }
+      else openOverlay($("#briefing-modal"));
+    });
+    $("#garage-drive").addEventListener("click", () => { closeOverlay(garageModal); startRace(); });
+    $("#career-drive").addEventListener("click", () => { closeOverlay(careerModal); startRace(); });
+    $("#briefing-drive").addEventListener("click", () => { closeOverlay($("#briefing-modal")); startRace(); });
+    document.querySelectorAll(".close").forEach(button => button.addEventListener("click", () => closeOverlay(button.closest(".overlay"))));
+    document.querySelectorAll(".overlay").forEach(overlay => overlay.addEventListener("click", event => { if (event.target === overlay) closeOverlay(overlay); }));
+
+    function changePlayerCar() {
+      playerCar.clear();
+      const replacement = createCar(carColors[game.selectedCar]);
+      playerCar.add(...replacement.children.slice());
+      playerCar.userData.wheels = replacement.userData.wheels;
+      playerCar.position.copy(pointOnTrack(game.playerProgress).p);
+      scene.add(playerCar);
+    }
+    function raceProgressAt(distance) {
+      const direction = events[game.activeEvent].direction;
+      return ((.022 + direction * distance) % 1 + 1) % 1;
+    }
+    function putRaceCar(car, distance, lateral = 0) {
+      const progress = raceProgressAt(distance);
+      putCar(car, progress, lateral);
+      if (events[game.activeEvent].direction < 0) car.rotation.y += Math.PI;
+    }
+    function setRaceLighting(isNight) {
+      scene.background.copy(isNight ? nightSky : daySky);
+      scene.fog.color.copy(isNight ? nightSky : daySky);
+      scene.fog.near = isNight ? 55 : 110;
+      scene.fog.far = isNight ? 205 : 340;
+      ambient.intensity = isNight ? .48 : 2;
+      sun.intensity = isNight ? .18 : 3.2;
+      nightFixtures.visible = isNight;
+    }
+    $("#race-exit").addEventListener("click", exitRace);
+    function startRace() {
+      if (game.racing) return;
+      closeOverlay(garageModal); closeOverlay(careerModal);
+      closeOverlay($("#briefing-modal"));
+      game.activeEvent = game.selectedEvent;
+      const event = events[game.activeEvent];
+      game.racing = true; game.paused = false; game.finished = false;
+      game.playerProgress = .022; game.raceDistance = 0; game.lateral = 0; game.speed = 0; game.steering = 0; game.lap = 1; game.elapsed = 0; game.countdown = 3;
+      setRaceLighting(event.night);
+      $("#race-track").textContent = event.name;
+      $("#home").style.display = "none"; $("#race-hud").classList.add("show"); $("#race-message").innerHTML = `3<small>GET READY</small>`;
+      changePlayerCar(); putRaceCar(playerCar, 0, 0);
+      aiCars.forEach((car, i) => {
+        car.userData.distance = .012 * (i + 1);
+        car.userData.progress = raceProgressAt(car.userData.distance);
+        car.userData.baseLane = i % 2 ? 2.15 : -2.15;
+        car.userData.lane = car.userData.baseLane;
+        car.userData.pace = (.00034 + (i % 3) * .000018) * (event.laps > 3 ? 1.03 : 1);
+        putRaceCar(car, car.userData.distance, car.userData.lane);
+      });
+      updatePosition();
+    }
+    function exitRace() {
+      game.racing = false; game.speed = 0; keys.clear();
+      $("#race-hud").classList.remove("show"); $("#home").style.display = "flex";
+      $("#race-message").textContent = "";
+      setRaceLighting(false);
+      refreshProgress();
+    }
+    function updatePosition() {
+      const ahead = aiCars.filter(car => car.userData.distance > game.raceDistance).length;
+      $("#position").innerHTML = `${String(ahead + 1).padStart(2, "0")}<span style="font-size:13px;color:#adb5bd"> / 08</span>`;
+      const totalLaps = events[game.activeEvent].laps;
+      $("#lap").innerHTML = `${String(Math.min(game.lap, totalLaps)).padStart(2, "0")} <span style="font-size:14px;color:#aab1b9">/ ${String(totalLaps).padStart(2, "0")}</span>`;
+    }
+    function finishRace() {
+      game.finished = true; game.racing = false;
+      const place = Number($("#position").textContent.trim().slice(0, 2));
+      const eventIndex = game.activeEvent;
+      const reward = awardForPlace(place, eventIndex);
+      game.xp += reward.xp;
+      game.credits += reward.credits;
+      const progression = completeEvent(game.completedEvents, eventIndex, events.length);
+      game.completedEvents = progression.completedEvents;
+      game.selectedEvent = progression.selectedEvent;
+      progression.unlockedCars.forEach(index => { if (!game.unlocked.includes(index)) game.unlocked.push(index); });
+      save(); refreshProgress();
+      updateEventPreview();
+      $("#race-message").innerHTML = `${place === 1 ? "Victory" : "Race over"}<small>+${reward.credits} CR &nbsp;·&nbsp; +${reward.xp} XP &nbsp;·&nbsp; ${place === 1 ? "PODIUM FINISH" : `P${place} FINISH`}</small>`;
+      setTimeout(() => { if (!game.racing) exitRace(); }, 4200);
+    }
+    window.addEventListener("keydown", event => {
+      const key = event.key.toLowerCase();
+      if (["arrowup","arrowdown","arrowleft","arrowright"," "].includes(key)) event.preventDefault();
+      keys.add(key);
+      if (key === "escape" && game.racing) exitRace();
+      if (key === "enter" && !game.racing && !garageModal.classList.contains("open") && !careerModal.classList.contains("open") && !$("#briefing-modal").classList.contains("open")) startRace();
+    });
+    window.addEventListener("keyup", event => keys.delete(event.key.toLowerCase()));
+    window.addEventListener("blur", () => keys.clear());
+
+    let last = performance.now(), menuTime = 0;
+    function animate(now) {
+      requestAnimationFrame(animate);
+      const dt = Math.min((now - last) / 1000, .04); last = now; menuTime += dt;
+      if (game.racing) {
+        game.elapsed += dt;
+        if (game.countdown > 0) {
+          const next = 3 - Math.floor(game.elapsed);
+          if (next !== game.countdown && next > 0) { game.countdown = next; $("#race-message").innerHTML = `${next}<small>GET READY</small>`; }
+          if (game.elapsed >= 3) { game.countdown = 0; $("#race-message").innerHTML = `GO<small>RACE CLEAN</small>`; setTimeout(() => { if (game.racing) $("#race-message").textContent = ""; }, 1000); }
+        } else {
+          const throttle = keys.has("w") || keys.has("arrowup");
+          const brake = keys.has(" ") || keys.has("s") || keys.has("arrowdown");
+          const left = keys.has("a") || keys.has("arrowleft"), right = keys.has("d") || keys.has("arrowright");
+          const carSpec = carSpecs[game.selectedCar];
+          const maxSpeed = carSpec.speed;
+          const target = throttle ? 1 : .62;
+          game.speed += (target * maxSpeed - game.speed) * dt * (brake ? 2.8 : 1.15);
+          if (brake) game.speed = Math.max(0, game.speed - dt * 115);
+          game.steering += ((right ? 1 : 0) - (left ? 1 : 0) - game.steering) * dt * 5 * carSpec.grip / 85;
+          const rate = game.speed / 230 * .030;
+          const event = events[game.activeEvent];
+          const race = advanceRace(game.raceDistance, rate * dt, event.laps);
+          game.raceDistance = race.distance;
+          game.lap = race.lap;
+          game.playerProgress = raceProgressAt(game.raceDistance);
+          game.lateral += (game.steering * 3.5 - game.lateral) * dt * 1.6;
+          game.lateral = THREE.MathUtils.clamp(game.lateral, -4.7, 4.7);
+          const off = game.lateral;
+          const loc = pointOnTrack(game.playerProgress, off);
+          putCar(playerCar, game.playerProgress, off);
+          playerCar.rotation.y = loc.angle + (event.direction < 0 ? Math.PI : 0) + game.steering * .16;
+          playerCar.rotation.z = -game.steering * .025;
+          playerCar.userData.wheels.forEach(wheel => { wheel.rotation.x += game.speed * dt * .009; });
+          aiCars.forEach((car, i) => {
+            const rivals = aiCars.filter(other => other !== car).map(other => ({
+              distance: other.userData.distance, lane: other.userData.lane
+            }));
+            rivals.push({ distance: game.raceDistance, lane: game.lateral });
+            const strategy = chooseAiStrategy(
+              car.userData.distance, car.userData.lane, car.userData.baseLane,
+              rivals, game.raceDistance - car.userData.distance
+            );
+            car.userData.lane += (strategy.lane - car.userData.lane) * dt * 1.7;
+            car.userData.distance += car.userData.pace * strategy.paceMultiplier * dt * 60;
+            car.userData.progress = raceProgressAt(car.userData.distance);
+            const laneWave = Math.sin(now * .00065 + i * 1.7) * .12;
+            putRaceCar(car, car.userData.distance, car.userData.lane + laneWave);
+          });
+          $("#speed").textContent = String(Math.round(game.speed)).padStart(3, "0");
+          updatePosition();
+          if (race.finished) finishRace();
+        }
+      } else {
+        putCar(playerCar, .018 + Math.sin(menuTime * .14) * .002, 0);
+        playerCar.rotation.y += Math.sin(menuTime * .2) * dt * .018;
+      }
+      if (game.racing) {
+        const pos = pointOnTrack(game.playerProgress, 5.3);
+        const eventDirection = events[game.activeEvent].direction;
+        const forward = new THREE.Vector3(Math.sin(pos.angle) * eventDirection, 0, Math.cos(pos.angle) * eventDirection);
+        const desired = playerCar.position.clone().add(new THREE.Vector3(0, 5.6, 0)).addScaledVector(forward, -11.8);
+        camera.position.lerp(desired, 1 - Math.pow(.001, dt));
+        camera.lookAt(playerCar.position.clone().addScaledVector(forward, 6).add(new THREE.Vector3(0, 1, 0)));
+        camera.fov += (58 - camera.fov) * dt * 2; camera.updateProjectionMatrix();
+      } else {
+        const target = new THREE.Vector3(85 + Math.sin(menuTime * .07) * 2, 39 + Math.sin(menuTime * .1), 81);
+        camera.position.lerp(target, 1 - Math.pow(.001, dt));
+        camera.lookAt(-4, 0, -4);
+        camera.fov += (42 - camera.fov) * dt * 2; camera.updateProjectionMatrix();
+      }
+      renderer.render(scene, camera);
+    }
+    changePlayerCar();
+    requestAnimationFrame(animate);
+    window.addEventListener("resize", () => {
+      camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
+      renderer.setSize(innerWidth, innerHeight); renderer.setPixelRatio(Math.min(devicePixelRatio, 1.8));
+    });
+  </script>
+</body>
+</html>
